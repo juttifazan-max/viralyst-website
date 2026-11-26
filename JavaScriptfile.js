@@ -5,14 +5,11 @@
 //  window.scrollTo(0, 0);
 
 /* ---------------- preloader ---------------- */
-window.addEventListener('load',()=>{
-  setTimeout(()=>{
-    document.getElementById('preloader').classList.add('hide');
-    document.body.style.overflow='auto';
-  }, 2650);
-});
-document.body.style.overflow='hidden';
-setTimeout(()=>{ document.body.style.overflow='auto'; }, 2700);
+document.body.style.overflow = 'hidden';
+setTimeout(()=>{
+  document.getElementById('preloader').classList.add('hide');
+  document.body.style.overflow = 'auto';
+}, 2300);
 
 /* ---------------- custom cursor ---------------- */
 // const cursor = document.getElementById('cursor');
@@ -50,44 +47,105 @@ const io = new IntersectionObserver((entries)=>{
 }, {threshold:0.15});
 document.querySelectorAll('.reveal').forEach(el=>io.observe(el));
 
-/* ---------------- hero service engine ---------------- */
-const engineWords = document.querySelectorAll('.engine-word');
-function activateEngineWord(word){
-  engineWords.forEach(w=>{
-    w.classList.remove('active'); w.classList.add('dim');
+/* ---------------- services: 4-card infinite carousel ---------------- */
+
+const servicesTrack = document.getElementById('servicesTrack');
+const engineWords = servicesTrack
+  ? [...servicesTrack.querySelectorAll('.engine-word')]
+  : [];
+
+const servicesNext = document.getElementById('servicesNext');
+
+let servicesStart = 0;
+const SERVICES_VISIBLE = 4;
+
+function renderServices() {
+  if (!servicesTrack || !engineWords.length) return;
+
+  engineWords.forEach((word, index) => {
+    word.classList.remove('carousel-visible', 'active', 'dim');
+    word.style.order = '';
+    word.style.display = 'none';
   });
-  word.classList.add('active'); word.classList.remove('dim');
+
+  for (let slot = 0; slot < SERVICES_VISIBLE; slot++) {
+    const index = (servicesStart + slot) % engineWords.length;
+    const word = engineWords[index];
+
+    word.classList.add('carousel-visible');
+    word.style.display = 'flex';
+    word.style.order = slot;
+
+    if (slot === 0) {
+      word.classList.add('active');
+    } else {
+      word.classList.add('dim');
+    }
+  }
 }
-engineWords.forEach(word=>{
-  word.addEventListener('mouseenter', ()=>activateEngineWord(word));
-  word.addEventListener('click', ()=>activateEngineWord(word));
-});
-if (window.matchMedia('(hover: hover)').matches) {
-    document.getElementById('services').addEventListener('mouseleave', ()=>{
-        engineWords.forEach((w,i)=>{
-            w.classList.toggle('active', i===0);
-            w.classList.toggle('dim', i!==0);
-        });
+
+function nextServices() {
+  if (!engineWords.length) return;
+
+  servicesStart = (servicesStart + 1) % engineWords.length;
+  renderServices();
+}
+
+if (servicesNext) {
+  servicesNext.addEventListener('click', nextServices);
+}
+
+if (engineWords.length) {
+  renderServices();
+}
+
+engineWords.forEach(word => {
+  word.addEventListener('mouseenter', () => {
+    engineWords.forEach(card => {
+      if (card.classList.contains('carousel-visible')) {
+        card.classList.remove('active');
+        card.classList.add('dim');
+      }
     });
-}
+
+    word.classList.add('active');
+    word.classList.remove('dim');
+  });
+
+  word.addEventListener('mouseleave', () => {
+    renderServices();
+  });
+});
 
 /* ---------------- attention stretch effect ---------------- */
 const stretchEl = document.getElementById('stretchText');
 const attentionSection = document.querySelector('.attention');
-window.addEventListener('scroll', ()=>{
+if (stretchEl && attentionSection) {
+  window.addEventListener('scroll', () => {
+    const rect = attentionSection.getBoundingClientRect();
+
+    window.addEventListener('scroll', ()=>{
   const rect = attentionSection.getBoundingClientRect();
   const vh = window.innerHeight;
   const progress = Math.min(Math.max((vh - rect.top) / (vh + rect.height), 0), 1);
   const spacing = 0.02 + progress*0.08;
   stretchEl.style.letterSpacing = spacing + 'em';
-}, {passive:true});
+    }, {passive:true});
+  });
+}
+
 
 /* ---------------- hero background: flowing light ribbons ---------------- */
 (function(){
   const canvas = document.getElementById('heroCanvas');
   const ctx = canvas.getContext('2d');
   const heroSection = document.getElementById('hero');
-  let w,h,dpr;
+
+  if (canvas && heroSection) {
+  const ctx = canvas.getContext('2d');
+
+  if (ctx) {
+      let w,h,dpr;
   function resize(){
     dpr = Math.min(window.devicePixelRatio||1, 2);
     w = heroSection.offsetWidth; h = heroSection.offsetHeight;
@@ -98,26 +156,52 @@ window.addEventListener('scroll', ()=>{
   resize();
   window.addEventListener('resize', resize);
 
-  const ribbons = Array.from({length:5}, (_,i)=>({
-    baseY: 0.18 + i*0.16 + Math.random()*0.05,
-    amp: 40 + Math.random()*46,
+  }
+}
+let w = 0;
+let h = 0;
+
+function resizeCanvas() {
+  const rect = canvas.getBoundingClientRect();
+  const dpr = window.devicePixelRatio || 1;
+
+  w = rect.width;
+  h = rect.height;
+
+  canvas.width = w * dpr;
+  canvas.height = h * dpr;
+
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+}
+
+resizeCanvas();
+window.addEventListener('resize', resizeCanvas);
+
+ const ribbons = Array.from({length:7}, (_,i)=>({
+    baseY: 0.08 + i*0.14 + Math.random()*0.025,
+    amp: 28 + Math.random()*38,
     freq: 0.9 + Math.random()*0.7,
     speed: 0.22 + Math.random()*0.18,
     phase: Math.random()*Math.PI*2,
     width: 1.4 + Math.random()*2.2,
     hue: i%2===0 ? [74,114,199] : [98,168,221]
-  }));
+}));
 
   let mouseYNorm = 0.5, targetMouseYNorm = 0.5;
-  heroSection.addEventListener('mousemove', e=>{
-    targetMouseYNorm = e.clientY / h;
-  });
+ heroSection.addEventListener('mousemove', e => {
+  const rect = heroSection.getBoundingClientRect();
+
+  targetMouseYNorm = Math.max(
+    0,
+    Math.min(1, (e.clientY - rect.top) / h)
+  );
+});
 
   let t = 0;
   function draw(){
     t += 1;
     mouseYNorm += (targetMouseYNorm - mouseYNorm) * 0.04;
-    ctx.clearRect(0,0,w,h);
+    ctx.clearRect(0, 0, w, h);
     ribbons.forEach((r,i)=>{
       ctx.beginPath();
       const yShift = (mouseYNorm-0.5) * 26 * (i%2===0?1:-1);
@@ -147,12 +231,17 @@ window.addEventListener('scroll', ()=>{
 
 /* ghost mark parallax */
 const heroGhost = document.getElementById('heroGhost');
-if(heroGhost){
-  document.getElementById('hero').addEventListener('mousemove', e=>{
+const hero = document.getElementById('hero');
+
+if (heroGhost && hero) {
+  hero.addEventListener('mousemove', e => {
     const r = e.currentTarget.getBoundingClientRect();
-    const px = (e.clientX - r.left)/r.width - 0.5;
-    const py = (e.clientY - r.top)/r.height - 0.5;
-    heroGhost.style.transform = `translateY(calc(-50% + ${py*-18}px)) translateX(${px*-14}px) rotate(${px*2}deg)`;
+
+    const px = (e.clientX - r.left) / r.width - 0.5;
+    const py = (e.clientY - r.top) / r.height - 0.5;
+
+    heroGhost.style.transform =
+      `translateY(calc(-50% + ${py * -18}px)) translateX(${px * -14}px) rotate(${px * 2}deg)`;
   });
 }
 
@@ -248,3 +337,20 @@ if(contactForm){
     window.open('https://wa.me/' + WA_NUMBER + '?text=' + encodeURIComponent(msg), '_blank');
   });
 }
+
+/* ---------------- mobile menu ---------------- */
+(function(){
+  const hdr = document.getElementById('siteHeader');
+  const btn = document.getElementById('menuBtn');
+  if(!hdr || !btn) return;
+  const setMenu = open => {
+    hdr.classList.toggle('menu-open', open);
+    btn.setAttribute('aria-expanded', open);
+    btn.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
+    document.body.style.overflow = open ? 'hidden' : 'auto';
+  };
+  btn.addEventListener('click', ()=>setMenu(!hdr.classList.contains('menu-open')));
+  hdr.querySelectorAll('.nav-links a').forEach(a=>a.addEventListener('click', ()=>setMenu(false)));
+  window.addEventListener('resize', ()=>{ if(window.innerWidth > 820) setMenu(false); });
+  document.addEventListener('keydown', e=>{ if(e.key==='Escape') setMenu(false); });
+})();

@@ -164,7 +164,7 @@ section{position:relative;}
   background:radial-gradient(ellipse 65% 55% at 62% 28%, rgba(74,114,199,.16), transparent 70%);
 }
 #heroCanvas{
-  position:absolute;inset:0;z-index:0;width:100%;height:100%;display:block;
+  position:absolute;inset:0;z-index:0;width:100%;height:100%;display:block;pointer-events: none;
     -webkit-mask-image:linear-gradient(to bottom, black 0%, black 30%, transparent 48%);
   mask-image:linear-gradient(to bottom, black 0%, black 30%, transparent 48%);
 }
@@ -212,7 +212,7 @@ section{position:relative;}
   border-right:1px solid var(--line);overflow:hidden;
   transition:flex .7s var(--ease);
 }
-.engine-word:last-child{border-right:none;}
+
 .engine-word .stage{
   position:absolute;
   inset:0;
@@ -226,12 +226,16 @@ section{position:relative;}
   border-radius:12px;
   transition:opacity .6s var(--ease);
 }
+/* Hide services outside the visible 4-card window */
+.engine-word.is-hidden {
+  display: none !important;
+} 
 .engine-word.active .stage{opacity:1;}
 /* NAYA CODE: Jo aap ki file me pehle nahi tha */
 .engine-word .stage img {
   width: 100%;
   height: 100%;
-  object-fit: cover;
+  object-fit: contain;
   object-position: center;
   display: block;
   border-radius: 12px;
@@ -310,6 +314,39 @@ section{position:relative;}
     padding:0 16px;
   }
 }
+
+/* ---------- services arrow ---------- */
+
+.eng-nav{
+  position:absolute;top:50%;
+  right:calc(var(--pad) * -1 + 4px);
+  width:min(46px, calc(var(--pad) - 8px));aspect-ratio:1;
+  transform:translateY(-50%);z-index:6;
+  display:flex;align-items:center;justify-content:center;
+  border:1px solid rgba(255,255,255,.45);border-radius:50%;
+  background:rgba(0,0,0,.4);color:#fff;
+  transition:background .3s, border-color .3s, color .3s;
+}
+.eng-nav svg{width:38%;height:38%;display:block;}
+.eng-nav:hover{border-color:var(--blue-2);color:var(--blue-2);background:rgba(98,168,221,.1);}
+.eng-nav:active{transform:translateY(-50%) scale(.94);}
+
+/* Mobile */
+@media (max-width: 1100px) {
+  .eng-nav {
+    display: none;
+  }
+}
+
+
+.eng-nav:hover{background:var(--blue-solid);border-color:var(--blue-solid);transform:translateY(-50%) scale(1.08);}
+.eng-nav:active{transform:translateY(-50%) scale(.95);}
+.engine.swap .engine-word{animation:engSwap .6s var(--ease) both;}
+@keyframes engSwap{from{opacity:0;transform:translateX(24px);}to{opacity:1;transform:translateX(0);}}
+@media (max-width:1100px){ .eng-nav{display:none;} }
+
+
+
 /* ---------- attention section ---------- */
 .attention{
   min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;
@@ -599,7 +636,7 @@ section{position:relative;}
   transition:border-color .3s var(--ease), color .3s var(--ease);
 }
 .ghost-btn:hover{border-color:var(--blue-2);color:var(--blue-2);}
-.cta-note{font-size:12px;letter-spacing:.1em;color:var(--dim);text-transform:uppercase;}{}
+.cta-note{font-size:12px;letter-spacing:.1em;color:var(--dim);text-transform:uppercase;}
 
 /* ---------- contact ---------- */
 .contact{padding:140px var(--pad);border-top:1px solid var(--line);}
@@ -718,4 +755,207 @@ a.c-card:hover{border-color:var(--blue-2);transform:translateX(4px);}
 
 @media (prefers-reduced-motion: reduce){
   *{animation-duration:.01ms !important;animation-iteration-count:1 !important;transition-duration:.01ms !important;}
+}
+
+
+
+/* =========================================
+   SCROLL-DRIVEN SERVICES
+========================================= */
+
+.services-scroll {
+  position: relative;
+  height: calc(100vh + var(--services-distance, 0px));
+  background: var(--black);
+}
+
+.services-sticky {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  width: 100%;
+  padding: 0 var(--pad);
+  display: flex;
+  align-items: center;
+  overflow: hidden;
+  border-top: 1px solid var(--line);
+}
+
+.services-track {
+  display: flex;
+  flex-wrap: nowrap;
+  width: max-content;
+  height: min(58vh, 560px);
+  will-change: transform;
+  transform: translate3d(0, 0, 0);
+}
+
+.services-track .engine-word {
+  flex: 0 0 calc((100vw - 2 * var(--pad)) / 4);
+  min-width: 0;
+  height: 100%;
+  border-right: 1px solid var(--line);
+}
+
+/* Keep all four cards equal width */
+.services-track .engine-word.active {
+  flex: 0 0 calc((100vw - 2 * var(--pad)) / 4);
+}
+
+/* Mobile: normal vertical services */
+@media (max-width: 1100px) {
+  .services-scroll {
+    height: auto !important;
+  }
+
+  .services-sticky {
+    position: relative;
+    height: auto;
+    padding: 0 var(--pad);
+    overflow: visible;
+    border-top: none;
+  }
+
+  .services-track {
+    width: 100%;
+    height: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    transform: none !important;
+  }
+
+  .services-track .engine-word,
+  .services-track .engine-word.active {
+    flex: none;
+    width: 100%;
+    height: 64px;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+  }
+
+  .services-track .engine-word.active {
+    height: clamp(340px, 52vw, 440px);
+  }
+}
+
+.hero-head h1 {
+  position: relative;
+  top: -150px;
+}
+
+.hero-sub {
+  position: relative;
+  top: -15px;
+}
+
+.start-btn {
+  position: relative;
+  top: -15px;
+}
+
+/* SERVICES ARROW — MATCH PORTFOLIO */
+
+.services-next {
+  position: absolute;
+  top: 50%;
+  right: 14px;
+  transform: translateY(-50%);
+  z-index: 30;
+
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+
+  background: rgba(0,0,0,.6);
+  border: 1px solid rgba(255,255,255,.3);
+
+  color: white;
+  font-size: 24px;
+  line-height: 1;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  cursor: pointer;
+  transition: background .3s, transform .4s var(--ease);
+}
+
+.services-next:hover {
+  background: var(--blue-solid);
+  transform: translateY(-50%);
+}
+
+.services-next:active {
+  transform: translateY(-50%) scale(.94);
+}
+/* SERVICES CARDS — EXPAND ON HOVER */
+
+.services-track {
+  display: flex;
+  width: 100%;
+  transform: none !important;
+  transition: none !important;
+  gap: 0;
+}
+
+.services-track .engine-word {
+  flex: 1 1 0;
+  width: auto;
+  min-width: 0;
+  display: none;
+
+  transition:
+    flex 0.55s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.4s ease;
+}
+
+.services-track .engine-word.carousel-visible {
+  display: flex;
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+/* Hover wali service expand ho */
+.services-track .engine-word.carousel-visible:hover {
+  flex: 2 1 0;
+  opacity: 1 !important;
+  z-index: 5;
+}
+
+/* Normal visible cards */
+.services-track .engine-word.carousel-visible:not(:hover) {
+  flex: 1 1 0;
+}
+
+/* Hover card ki image ko bright rakho */
+.services-track .engine-word.carousel-visible:hover .stage {
+  opacity: 1;
+}
+
+/* Baaki cards thori subdued */
+.services-track .engine-word.carousel-visible:not(:hover) {
+  opacity: 0.6;
+}
+
+/* Hover par label/detail bhi clear */
+.services-track .engine-word:hover .label,
+.services-track .engine-word:hover .detail {
+  opacity: 1;
+}
+
+
+/* SERVICE NAME — HIDE ON HOVER */
+
+.services-track .engine-word .label {
+  opacity: 1;
+  visibility: visible;
+  transition: opacity 0.3s ease, visibility 0.3s ease;
+}
+
+/* Hover wali service ka name hide */
+.services-track .engine-word:hover .label {
+  opacity: 0;
+  visibility: hidden;
 }
