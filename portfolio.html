@@ -35,15 +35,17 @@
 
 <main>
   <section class="pf-hero">
-    <span class="eyebrow">Portfolio</span>
-    <h1>Our <span class="accent">work.</span></h1>
-    <p class="pf-sub">A selection of social, marketing, video and design projects we've built for brands that wanted to be noticed.</p>
+    <span class="eyebrow">OUR SELECTED WORK / 2026</span>
+    <h1>Ideas <span class="accent">brought</span> to life.</h1>
+    <p class="pf-sub">A selection of brand identities, creative campaigns and digital experiences developed with purpose.</p>
     <div class="pf-filters" id="pfFilters">
       <button class="chip on" data-filter="all">All</button>
       <button class="chip" data-filter="social">Social Media</button>
-      <button class="chip" data-filter="marketing">Marketing</button>
+      <button class="chip" data-filter="branding">Branding</button>
       <button class="chip" data-filter="video">Video</button>
-      <button class="chip" data-filter="design">Design</button>
+      <button class="chip" data-filter="design">Graphic Design</button>
+      <button class="chip" data-filter="content">Content Creation</button>
+      <button class="chip" data-filter="web">Web Design</button>
     </div>
   </section>
 
@@ -52,11 +54,11 @@
     <!-- ===== IMAGES wala project (Social / Marketing / Design) =====
          data-cat: social | marketing | video | design
          data-images: images ke path, comma se alag -->
-    <article class="pf-card" data-cat="social" tabindex="0"
-             data-images="Portfolio/social-1.jpg,Portfolio/social-2.jpg,Portfolio/social-3.jpg">
+    <!-- ===== SOCIAL MEDIA ===== -->
+    <article class="pf-card" data-cat="social" tabindex="0" style="--r:4/5"
+             data-images="Portfolio Image/Social Media/SM.png">
       <div class="pf-media">
-        <img src="Portfolio/social-1.jpg" alt="Client Name" onerror="this.style.display='none'">
-        <span class="pf-count">3 images</span>
+        <img src="Portfolio Image/Social Media/SM.png" alt="Client Name" onerror="this.style.display='none'">
       </div>
       <div class="pf-info">
         <span class="cat">Social Media</span>
@@ -66,7 +68,7 @@
     </article>
 
     <!-- ===== VIDEO wala project (YouTube ya Drive ka embed link) ===== -->
-    <article class="pf-card" data-cat="video" tabindex="0"
+    <article class="pf-card" data-cat="video" tabindex="0" style="--r:4/5"
              data-video="https://www.youtube.com/embed/VIDEO_ID">
       <div class="pf-media">
         <img src="Portfolio/video-1.jpg" alt="Client Name" onerror="this.style.display='none'">
@@ -79,14 +81,54 @@
       </div>
     </article>
 
-    <article class="pf-card" data-cat="design" tabindex="0"
+    <!-- ===== GRAPHIC DESIGN (4 images, lekin cover ke liye sirf ek <img>) ===== -->
+    <article class="pf-card" data-cat="design" tabindex="0" style="--r:4/5"
+             data-images="Portfolio Image/Graphic Design/GD.png,Portfolio Image/Graphic Design/GD1.png,Portfolio Image/Graphic Design/GD2.png,Portfolio Image/Graphic Design/GD3.png">
+      <div class="pf-media">
+        <img src="Portfolio Image/Graphic Design/GD.png" alt="Client Name" onerror="this.style.display='none'">
+        <span class="pf-count">4 images</span>
+      </div>
+      <div class="pf-info">
+        <span class="cat">Graphic Design</span>
+        <h3>Client Name</h3>
+        <p>Ek line, jaise: Complete brand identity aur social kit.</p>
+      </div>
+    </article>
+
+    <!-- ===== BRANDING ===== -->
+    <article class="pf-card" data-cat="branding" tabindex="0" style="--r:4/5"
+             data-images="Portfolio Image/Branding/BD.png">
+      <div class="pf-media">
+        <img src="Portfolio Image/Branding/BD.png" alt="Client Name" onerror="this.style.display='none'">
+      </div>
+      <div class="pf-info">
+        <span class="cat">Branding</span>
+        <h3>Client Name</h3>
+        <p>Ek line, jaise: Complete brand identity aur logo system.</p>
+      </div>
+    </article>
+
+    <!-- ===== CONTENT CREATION (images aane par card khud nazar aa jayega) ===== -->
+    <article class="pf-card" data-cat="content" tabindex="0" style="--r:4/5"
+             data-images="Portfolio Image/Content/CC.png">
+      <div class="pf-media">
+        <img src="Portfolio Image/Content/CC.png" alt="Client Name" onerror="this.style.display='none'">
+      </div>
+      <div class="pf-info">
+        <span class="cat">Content Creation</span>
+        <h3>Client Name</h3>
+        <p>Ek line, jaise: Reels aur posts ka mahine bhar ka content.</p>
+      </div>
+    </article>
+
+        <article class="pf-card" data-cat="web" tabindex="0" style="--r:4/5"
              data-images="Portfolio/design-1.jpg,Portfolio/design-2.jpg">
       <div class="pf-media">
         <img src="Portfolio/design-1.jpg" alt="Client Name" onerror="this.style.display='none'">
         <span class="pf-count">2 images</span>
       </div>
       <div class="pf-info">
-        <span class="cat">Graphic Design</span>
+        <span class="cat">Web Design</span>
         <h3>Client Name</h3>
         <p>Ek line, jaise: Complete brand identity aur social kit.</p>
       </div>
@@ -160,49 +202,118 @@
     lastY = y;
   }, {passive:true});
 
-  /* ---------- filter ---------- */
+  /* ---------- filter: All = project card, category = har image alag card ---------- */
+  const grid  = document.getElementById('pfGrid');
   const chips = document.querySelectorAll('#pfFilters .chip');
-  const cards = document.querySelectorAll('.pf-card');
+  let projectCards = [...grid.querySelectorAll('.pf-card')];
   const emptyMsg = document.getElementById('pfEmpty');
 
   function applyFilter(f){
     chips.forEach(c=>c.classList.toggle('on', c.dataset.filter === f));
+    grid.querySelectorAll('.pf-single').forEach(el=>el.remove());
+
     let shown = 0;
-    cards.forEach(card=>{
-      const hide = f !== 'all' && card.dataset.cat !== f;
-      card.classList.toggle('hide', hide);
-      if(!hide) shown++;
+    projectCards.forEach(card=>{
+      const match  = f === 'all' || card.dataset.cat === f;
+      const expand = f !== 'all' && match && !!card.dataset.images;
+      card.classList.toggle('hide', !match || expand);
+      if(match && !expand) shown++;
+
+      if(expand){
+        const imgs = card.dataset.images.split(',').map(s=>s.trim()).filter(Boolean);
+        let anchor = card;
+        imgs.forEach((src,i)=>{
+          const el = card.cloneNode(true);
+          el.classList.remove('hide');
+          el.classList.add('pf-single');
+          el.dataset.start = i;
+          const im = el.querySelector('.pf-media img');
+          im.style.display = '';
+          im.src = src;
+          const badge = el.querySelector('.pf-count');
+          if(badge) badge.textContent = imgs.length > 1 ? (i+1) + ' / ' + imgs.length : '';
+          if(badge && imgs.length < 2) badge.remove();
+          anchor.after(el);
+          anchor = el;
+          shown++;
+        });
+      }
     });
     emptyMsg.classList.toggle('show', shown === 0);
   }
   chips.forEach(chip=>chip.addEventListener('click', ()=>applyFilter(chip.dataset.filter)));
 
-  // portfolio.html#video jaisa link seedha us category ko khol de
+  /* ---------- sirf wahi images lo jo asal mein maujood hain ---------- */
+  function imgExists(src){
+    return new Promise(res=>{
+      const im = new Image();
+      im.onload  = ()=>res(true);
+      im.onerror = ()=>res(false);
+      im.src = src;
+    });
+  }
+  async function cleanProjects(){
+    for(const card of projectCards){
+      if(!card.dataset.images) continue;
+      const unique = [...new Set(card.dataset.images.split(',').map(s=>s.trim()).filter(Boolean))];
+      const ok = [];
+      for(const src of unique){ if(await imgExists(src)) ok.push(src); }
+
+      if(ok.length === 0){ card.remove(); continue; }          // koi image nahi mili to card hi nahi
+
+      card.dataset.images = ok.join(',');
+      const cover = card.querySelector('.pf-media img');
+      cover.style.display = '';
+      cover.src = ok[0];
+      const badge = card.querySelector('.pf-count');
+      if(badge){
+        if(ok.length > 1) badge.textContent = ok.length + ' images';
+        else badge.remove();
+      }
+    }
+    projectCards = projectCards.filter(c=>c.isConnected);
+  }
+
   const hash = location.hash.slice(1);
-  if(['social','marketing','video','design'].includes(hash)) applyFilter(hash);
+  const startFilter = (hash && [...chips].some(c=>c.dataset.filter === hash)) ? hash : 'all';
+  cleanProjects().then(()=>applyFilter(startFilter));
 
   /* ---------- popup ---------- */
   const modal = document.getElementById('pfModal');
   const stage = document.getElementById('pfStage');
+  const modalBox = modal.querySelector('.pf-modal-box');
   let slides = [], idx = 0;
 
+   function fitBox(){
+    const img = stage.querySelector('img'); if(!img) return;
+    const apply = ()=>{
+      const r = img.naturalWidth / img.naturalHeight;
+      const maxW = Math.min(1000, window.innerWidth - (window.innerWidth <= 760 ? 24 : 48));
+      modalBox.style.width = Math.max(300, Math.min(maxW, window.innerHeight * 0.7 * r)) + 'px';
+    };
+    if(img.complete && img.naturalWidth) apply(); else img.onload = apply;
+  }
   function renderSlide(){
     stage.querySelector('img').src = slides[idx];
     stage.querySelectorAll('.pf-dots i').forEach((d,i)=>d.classList.toggle('on', i===idx));
+    fitBox();
   }
   function go(step){ idx = (idx + step + slides.length) % slides.length; renderSlide(); }
 
-  function openModal(card){
+   function openModal(card, start = 0){            // <-- start add hua
     document.getElementById('pfCat').textContent   = card.querySelector('.cat').textContent;
     document.getElementById('pfTitle').textContent = card.querySelector('h3').textContent;
     document.getElementById('pfDesc').textContent  = card.querySelector('p').textContent;
     stage.innerHTML = '';
     slides = []; idx = 0;
+    modalBox.classList.toggle('is-video', !!card.dataset.video);
+    modalBox.style.width = '';
 
     if(card.dataset.video){
       stage.innerHTML = '<iframe src="'+card.dataset.video+'" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen></iframe>';
     } else if(card.dataset.images){
       slides = card.dataset.images.split(',').map(s=>s.trim());
+      idx = Math.min(start, slides.length - 1);   // <-- ye line nayi hai
       stage.innerHTML = '<img alt="">';
       if(slides.length > 1){
         stage.insertAdjacentHTML('beforeend',
@@ -227,9 +338,14 @@
     document.body.style.overflow = 'auto';
   }
 
-  cards.forEach(card=>{
-    card.addEventListener('click', ()=>openModal(card));
-    card.addEventListener('keydown', e=>{ if(e.key==='Enter') openModal(card); });
+   grid.addEventListener('click', e=>{
+    const card = e.target.closest('.pf-card');
+    if(card) openModal(card, parseInt(card.dataset.start || 0, 10));
+  });
+  grid.addEventListener('keydown', e=>{
+    if(e.key !== 'Enter') return;
+    const card = e.target.closest('.pf-card');
+    if(card) openModal(card, parseInt(card.dataset.start || 0, 10));
   });
   document.getElementById('pfClose').addEventListener('click', closeModal);
   modal.addEventListener('click', e=>{ if(e.target===modal) closeModal(); });
@@ -260,6 +376,7 @@
   window.addEventListener('resize', ()=>{ if(window.innerWidth > 900) setMenu(false); });
   document.addEventListener('keydown', e=>{ if(e.key==='Escape') setMenu(false); });
 })();
+  window.addEventListener('resize', ()=>{ if(modal.classList.contains('open')) fitBox(); });
 </script>
 </body>
 </html>

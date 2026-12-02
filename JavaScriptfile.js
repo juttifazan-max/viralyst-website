@@ -57,7 +57,7 @@ const engineWords = servicesTrack
 const servicesNext = document.getElementById('servicesNext');
 
 let servicesStart = 0;
-const SERVICES_VISIBLE = 4;
+const SERVICES_VISIBLE = 3;
 
 function renderServices() {
   if (!servicesTrack || !engineWords.length) return;
