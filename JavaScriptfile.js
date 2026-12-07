@@ -297,7 +297,7 @@ if(videoTimeline){
 
 
 /* ---------------- contact form -> WhatsApp ---------------- */
-const WA_NUMBER = '923241767530'; // apna number: 92 se shuru, bina + aur bina 0
+const WA_NUMBER = '923286561726'; // apna number: 92 se shuru, bina + aur bina 0
 const contactForm = document.getElementById('contactForm');
 if(contactForm){
   const val = id => document.getElementById(id).value.trim();
