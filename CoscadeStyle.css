@@ -751,6 +751,11 @@ a.c-card:hover{border-color:var(--blue-2);transform:translateX(4px);}
   .fc-btn{width:48px;height:48px;}
   .fc-btn svg{width:23px;height:23px;}
 }
+@media (max-width:760px){
+  .fc-call{display:none;}
+  .float-contact{bottom:16px;right:16px;}
+  .fc-btn{width:46px;height:46px;}
+}
 
 
 @media (prefers-reduced-motion: reduce){
@@ -1074,4 +1079,53 @@ a.c-card:hover{border-color:var(--blue-2);transform:translateX(4px);}
 
 .footer-review-link:hover .review-arrow {
   transform: translate(3px, -3px);
+}
+
+
+
+
+
+
+/* ---------- services: phone aur tablet (final) ---------- */
+@media (max-width:1100px){
+  .engine{display:flex !important;flex-direction:column;height:auto !important;gap:10px;border-top:none;margin-top:36px;}
+
+  /* band patti */
+  .engine-word{
+    flex:none !important;height:68px;min-height:68px;
+    justify-content:flex-start;padding:0 56px 0 20px;
+    border:1px solid var(--line) !important;border-radius:14px;
+  }
+  .engine-word::after{
+    content:'+';position:absolute;right:20px;top:50%;transform:translateY(-50%);
+    font-size:24px;line-height:1;color:var(--blue-2);
+  }
+  .engine-word .stage{opacity:0;}
+  .engine-word .label{
+    position:relative;z-index:2;opacity:1;transform:none;text-align:left;
+    font-size:15px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;
+    color:var(--white);
+  }
+  .engine-word.dim .label{opacity:.8;}
+
+  /* khuli hui card: upar image, neeche likhai */
+  .engine-word.active{
+    height:auto !important;min-height:0;padding:0;
+    flex-direction:column;align-items:stretch;justify-content:flex-start;
+    border-color:var(--blue-2) !important;
+  }
+  .engine-word.active::after{display:none;}
+  .engine-word.active .label{display:none;}
+  .engine-word.active .stage{
+    position:relative;inset:auto;opacity:1;width:100%;height:auto;aspect-ratio:3/2;border-radius:0;
+  }
+  .engine-word.active .stage img{width:100%;height:100%;object-fit:cover;border-radius:0;}
+  .engine-word.active .detail{
+    position:relative;bottom:auto;left:auto;right:auto;
+    opacity:1;transform:none;text-align:left;padding:18px 20px 22px;
+  }
+  .engine-word.active .detail .headline{font-size:22px;padding:0;}
+  .engine-word.active:hover .stage img{transform:none;}
+
+  .eng-nav{display:none !important;}
 }
