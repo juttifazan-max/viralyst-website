@@ -1034,3 +1034,44 @@ a.c-card:hover{border-color:var(--blue-2);transform:translateX(4px);}
     width: auto;
   }
 }
+
+
+/* GOOGLE REVIEW BUTTON */
+
+.footer-review-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 12px 19px;
+  margin-top: 12px;
+  border: 1px solid rgba(255,255,255,0.22);
+  border-radius: 50px;
+  color: #fff;
+  background: rgba(255,255,255,0.06);
+  text-decoration: none;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.3px;
+  transition: all 0.3s ease;
+}
+
+.footer-review-link .review-star {
+  color: #fbbc04;
+  font-size: 19px;
+}
+
+.footer-review-link .review-arrow {
+  transition: transform 0.3s ease;
+}
+
+.footer-review-link:hover {
+  background: #fff;
+  color: #111;
+  border-color: #fff;
+  transform: translateY(-3px);
+}
+
+.footer-review-link:hover .review-arrow {
+  transform: translate(3px, -3px);
+}
